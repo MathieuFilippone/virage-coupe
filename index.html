@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leçon privée</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Virage coupé">
+<link rel="apple-touch-icon" href="icones/180.png"><link rel="icon" type="image/png" href="icones/192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#17181a;--soft:#5b5f64;--line:#c9cbce}@media(prefers-color-scheme:dark){:root{--bg:#151618;--ink:#f1f1ef;--soft:#a3a6aa;--line:#44474b}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif;padding:24px}
+main{width:100%;max-width:380px}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p{margin:0 0 18px;color:var(--soft)}label{display:block;font-weight:600;margin-bottom:6px}
+input,button{width:100%;font:inherit;min-height:48px;border-radius:4px;padding:0 14px}input{border:1px solid var(--line);background:none;color:inherit;margin-bottom:10px}button{border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#e{color:#d8384d;margin:12px 0 0;min-height:24px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><div id="w"><p>Ouverture…</p></div>
+<form id="f" hidden><h1>Leçon privée</h1><p>Ouvrez le lien complet que vous avez reçu, ou collez-le ici.</p><label for="k">Lien d’accès</label><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Ouvrir</button><p id="e" role="alert"></p></form></main>
+<script>
+{
+const $=i=>document.getElementById(i),N='vc-cle',ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const lire=t=>{const m=/(?:^|k=)([\w-]{43})$/.exec((t||'').trim());return m&&m[1]};
+const mem=v=>{try{if(v===undefined)return localStorage.getItem(N);v?localStorage.setItem(N,v):localStorage.removeItem(N)}catch(e){}};
+const forme=t=>{$('w').hidden=true;$('f').hidden=false;$('e').textContent=t||''};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function ouvrir(k){
+ let b;try{const r=await fetch('app.bin');if(!r.ok)throw 0;b=await r.arrayBuffer()}catch(e){return forme('Connexion impossible. Réessayez avec internet.')}
+ let t;try{const q=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),c=await crypto.subtle.importKey('raw',q,'AES-GCM',false,['decrypt']);t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12)))}catch(e){if(mem()===k)mem('');return forme('Ce lien ne fonctionne pas ou n’est plus valable.')}
+ mem(k);
+ // iPhone : l’icône de l’écran d’accueil garde l’adresse complète. Ailleurs, la clé quitte la barre d’adresse.
+ if(ios){if(lire(location.hash)!==k)history.replaceState(null,'','#k='+k)}else history.replaceState(null,'',location.pathname);
+ document.open();document.write(t);document.close()}
+$('f').onsubmit=e=>{e.preventDefault();const k=lire($('k').value);k?ouvrir(k):forme('Le lien semble incomplet.')};
+addEventListener('hashchange',()=>{const k=lire(location.hash);if(k)ouvrir(k)});
+const k=lire(location.hash)||mem();k?ouvrir(k):forme();
+}
+</script>
+</body>
+</html>
